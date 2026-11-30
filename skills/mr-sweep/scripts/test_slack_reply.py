@@ -1,7 +1,7 @@
 import unittest
 
 from candidates import parse
-from slack_reply import replies
+from slack_reply import FOOTER, HEADER, replies
 
 CE = "https://gitlab.com/whitedotspace/collective-engine/-/merge_requests"
 
@@ -17,9 +17,13 @@ Message TS: 1793204127.911379
 """
 
 
-def review(iid, verdict="APPROVE", comments=2, status="posted"):
+def review(iid, verdict="APPROVE", comments=2, status="posted", **extra):
     return {"url": f"{CE}/{iid}", "repo": "collective-engine", "iid": iid,
-            "verdict": verdict, "comments": comments, "status": status}
+            "verdict": verdict, "comments": comments, "status": status, **extra}
+
+
+DR = "🧑‍⚕️ **Dr. Sweep has seen a patient.** ...\n\n🧑‍⚕️ _Dr. Sweep, Mr. Sweep's evil twin_"
+GRANNY = "👵 **Granny Sweep has been round with a tin of biscuits.** ...\n\n👵 _Granny Sweep_"
 
 
 class RepliesTest(unittest.TestCase):
@@ -45,7 +49,35 @@ class RepliesTest(unittest.TestCase):
 
     def test_a_summary_only_review_has_no_comment_count(self):
         out = replies(self.msgs, [review(998, comments=0)])
-        self.assertTrue(out["replies"][0]["text"].endswith("✅ approved"))
+        self.assertIn("/998): ✅ approved\n", out["replies"][0]["text"])
+
+    def test_mr_sweeps_reply_opens_and_signs_off_as_him(self):
+        text = replies(self.msgs, [review(998)])["replies"][0]["text"]
+        self.assertTrue(text.startswith(HEADER))
+        self.assertTrue(text.endswith(FOOTER))
+
+    def test_consults_are_named_on_mr_sweeps_line(self):
+        text = replies(self.msgs, [review(998, consults=["sergeant", "prof"])])["replies"][0]["text"]
+        self.assertIn("2 comments (👮🧑‍🏫 called in)", text)
+
+    def test_each_persona_answers_in_its_own_words(self):
+        out = replies(self.msgs, [review(1005, voice="dr", slack=DR), review(1006, voice="granny", slack=GRANNY)])
+        self.assertEqual([r["text"] for r in out["replies"]], [DR, GRANNY])
+        self.assertEqual({r["thread_ts"] for r in out["replies"]}, {"1793204127.911379"})
+        self.assertFalse(any(HEADER in r["text"] for r in out["replies"]))
+
+    def test_a_mixed_post_gets_mr_sweeps_list_then_each_persona(self):
+        out = replies(self.msgs, [review(1005, voice="dr", slack=DR), review(1006)])
+        texts = [r["text"] for r in out["replies"]]
+        self.assertEqual(len(texts), 2)
+        self.assertIn("!1006]", texts[0])
+        self.assertNotIn("!1005]", texts[0])
+        self.assertEqual(texts[1], DR)
+
+    def test_a_persona_with_no_message_falls_back_to_mr_sweeps_list(self):
+        out = replies(self.msgs, [review(1006, voice="granny")])
+        self.assertIn("!1006]", out["replies"][0]["text"])
+        self.assertEqual(out["fallback"], [f"{CE}/1006"])
 
 
 if __name__ == "__main__":

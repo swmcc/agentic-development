@@ -150,6 +150,15 @@ function argsLine(args) {
 
 const STATUS = { posted: 'posted', not_posted: 'not posted', draft_only: 'draft only' };
 
+// Which Sweep signed the review, and who was called in. Rows logged before the Sweep family have no voice.
+const SWEEPS = { mr: '🧑‍🌾 Mr.', dr: '🧑‍⚕️ Dr.', granny: '👵 Granny', prof: '🧑‍🏫 Prof.', sergeant: '👮 Sergeant' };
+function signedBy(r) {
+  if (!r.voice) return null;
+  const consults = (r.consults || []).map((c) => SWEEPS[c] || c);
+  const lead = r.lead && r.lead !== r.voice ? ` for ${SWEEPS[r.lead] || r.lead}` : '';
+  return `${SWEEPS[r.voice] || r.voice}${lead}${r.school_day ? ' (school day)' : ''}${consults.length ? ` + ${consults.join(', ')}` : ''}`;
+}
+
 function reviewRow(r) {
   const row = el('div', 'row');
   const left = el('div');
@@ -157,7 +166,7 @@ function reviewRow(r) {
   const mid = el('div', 'title');
   const top = el('span', 't');
   top.append(mrLink(`${r.repo}!${r.iid}`, r.url, 'ref'), document.createTextNode(' '), mrLink(r.title || 'Open merge request', r.url));
-  const bits = [r.author && `by ${r.author}`, r.comments != null && `${r.comments} comment${r.comments === 1 ? '' : 's'}`].filter(Boolean);
+  const bits = [signedBy(r), r.author && `by ${r.author}`, r.comments != null && `${r.comments} comment${r.comments === 1 ? '' : 's'}`].filter(Boolean);
   mid.append(top, el('span', 'sub', bits.join(' · ')), mrLink(r.url, r.url, 'url'));
   const failed = r.status === 'not_posted';
   const state = el('div', `state${failed ? ' failed' : ''}`, STATUS[r.status] || r.status || '');

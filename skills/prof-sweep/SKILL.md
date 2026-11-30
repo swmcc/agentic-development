@@ -37,6 +37,8 @@ Run `open-in-nvim.sh` on the draft and show me a short summary (as /review-mr st
 
 On my word, post with `bash ~/.claude/skills/review-mr/scripts/post-and-finish.sh <group/project> <iid> <draft>`. A failure leaves the hold on; tell me what it printed.
 
+In Mr. Sweep's round he's only ever a consult: the round's own posting and Slack steps apply, the request to post has already been given, and the Slack reply is the lead's (or Granny's), which names him as called in. His own Slack message below is for when he's run directly.
+
 ## 4. Answer the review ask in Slack
 
 As /dr-sweep step 4, with this message:

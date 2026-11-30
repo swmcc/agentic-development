@@ -1,6 +1,6 @@
 import unittest
 
-from sign import FOOTER, sign
+from sign import FOOTER, OPENER, sign
 
 DRAFT = """# Review: graph-manager!836 (not posted)
 
@@ -27,8 +27,18 @@ class SignTest(unittest.TestCase):
         self.assertIn(f"Nice one.\n\n{FOOTER}\n", summary)
         self.assertNotIn(FOOTER, inline)
 
-    def test_signing_twice_leaves_one_footer(self):
-        self.assertEqual(sign(sign(DRAFT)).count(FOOTER), 1)
+    def test_signing_twice_leaves_one_footer_and_one_opener(self):
+        twice = sign(sign(DRAFT))
+        self.assertEqual(twice.count(FOOTER), 1)
+        self.assertEqual(twice.count(OPENER), 1)
+        self.assertEqual(twice, sign(DRAFT))
+
+    def test_the_opener_starts_the_summary_note(self):
+        self.assertIn(f"## Summary note\n\n{OPENER}\n\nNice one.", sign(DRAFT))
+
+    def test_a_draft_signed_by_another_sweep_is_left_alone(self):
+        granny = DRAFT.replace("Nice one.", "Nice one.\n\n👵 _Reviewed by Granny Sweep, Mr. Sweep's granny_")
+        self.assertEqual(sign(granny), granny)
 
     def test_a_summary_only_review_is_signed_at_the_end(self):
         summary_only = DRAFT.split("\n---\n\n## Inline:")[0] + "\n"

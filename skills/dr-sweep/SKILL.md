@@ -35,6 +35,8 @@ Run `open-in-nvim.sh` on the draft and show me a short summary (as /review-mr st
 
 On my word, post with `bash ~/.claude/skills/review-mr/scripts/post-and-finish.sh <group/project> <iid> <draft>`. A failure leaves the hold on; tell me what it printed.
 
+When Mr. Sweep's round hands him an MR, the round's own posting and Slack steps apply instead, and the request to post has already been given. The round still sends this skill's Slack message, in these words, as the `slack` text for the MR.
+
 ## 4. Answer the review ask in Slack
 
 Unless `--no-slack`, find where the author asked for the review: `slack_search_public_and_private` for the MR's path and iid, and for its ticket key `from:<@author>`, in #collective-mrs (`C0AKFUXG80J`) and #rbacgbacdev (`C0CB4EKSHDW`). Reply in that thread, once the review is posted, never before:
