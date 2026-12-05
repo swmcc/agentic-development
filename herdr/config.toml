@@ -38,6 +38,16 @@ rows = [
   ["branch", "git_status"],
 ]
 
+# Jump to a Space by name. Spaces only: the goto picker (prefix+f) lists every
+# pane, plain shells included.
+[[keys.command]]
+key = "prefix+space"
+type = "popup"
+command = "herdr-space-picker"
+description = "find a Space"
+width = "50%"
+height = "60%"
+
 [[keys.command]]
 key = "prefix+g"
 type = "popup"
