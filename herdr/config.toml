@@ -31,26 +31,26 @@ status_indicators = "symbols"
 # pass for another. (Not in the status line: it no longer fits beside the tabs.)
 window_title = "{hostname}: {workspace}"
 
-# $label is "<icon> <name>", set by the swmcc.space-icons plugin (~/Code/herdr-space-icons).
+# $label is "<icon> <name>", set by the swmcc.spaces plugin (~/Code/herdr-spaces).
 [ui.sidebar.spaces]
 rows = [
   ["state_icon", "$label"],
   ["branch", "git_status"],
 ]
 
-# Warp to a Space by name (swmcc.space-icons). Spaces only: the goto picker
+# Warp to a Space by name (swmcc.spaces). Spaces only: the goto picker
 # (prefix+f) lists every pane, plain shells included. ctrl-b bookmarks one.
 [[keys.command]]
 key = "prefix+space"
 type = "plugin_action"
-command = "swmcc.space-icons.warp"
+command = "swmcc.spaces.warp"
 description = "warp to a Space"
 
 # Bookmarked Spaces: prefix+a, then 1-9 jumps.
 [[keys.command]]
 key = "prefix+a"
 type = "plugin_action"
-command = "swmcc.space-icons.bookmarks"
+command = "swmcc.spaces.bookmarks"
 description = "jump to a bookmarked Space"
 
 [[keys.command]]
