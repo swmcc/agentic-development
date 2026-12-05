@@ -48,6 +48,16 @@ description = "find a Space"
 width = "50%"
 height = "60%"
 
+# Bookmarked Spaces: prefix+a, then 1-9 jumps. Bookmark one from prefix+space
+# with ctrl-b.
+[[keys.command]]
+key = "prefix+a"
+type = "popup"
+command = "herdr-space-bookmarks"
+description = "jump to a bookmarked Space"
+width = 50
+height = 16
+
 [[keys.command]]
 key = "prefix+g"
 type = "popup"
