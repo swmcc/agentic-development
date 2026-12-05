@@ -23,13 +23,12 @@ tab_bar_right = [
   { type = "command", command = "~/.config/herdr/status.sh spotify", interval_seconds = 5, timeout_seconds = 3 },
   { type = "command", command = "~/.config/herdr/status.sh wifi", interval_seconds = 30, timeout_seconds = 3 },
   { type = "command", command = "~/.config/herdr/status.sh battery", interval_seconds = 60, timeout_seconds = 3 },
-  # Every machine names itself, so a session on one cannot pass for another.
-  # Both resolve on the herdr server: `herdr --remote` shows the remote host.
-  { type = "command", command = 'hostname -s | awk "{print toupper(substr(\$0,1,1)) substr(\$0,2)}"', interval_seconds = 3600 },
   { type = "datetime", format = "\U000F0954 %H:%M" },
 ]
 tab_bar_right_separator = "    "
 status_indicators = "symbols"
+# Every machine names itself in the window title, so a session on one cannot
+# pass for another. (Not in the status line: it no longer fits beside the tabs.)
 window_title = "{hostname}: {workspace}"
 
 # $label is "<icon> <name>", set by the swmcc.space-icons plugin (~/Code/herdr-space-icons).

@@ -20,7 +20,7 @@ if application "Spotify" is running then
 end if
 EOF
 )
-  track=$(printf '%s' "${out#*|}" | cut -c1-18)
+  track=$(printf '%s' "${out#*|}" | cut -c1-14)
   case "$out" in
     playing\|*) echo "󰝚 󰐊 $track" ;;
     paused\|*) echo "󰝚 󰏤 $track" ;;
