@@ -118,16 +118,12 @@ setup-config: ## Symlink herdr config files (machine-local overrides win)
 	@ln -sf $(REPO_DIR)/herdr/scripts/scaffold-workspace.sh $(LOCAL_BIN)/herdr-scaffold-workspace
 	@ln -sf $(REPO_DIR)/herdr/scripts/gen-spreader.sh $(LOCAL_BIN)/herdr-gen-spreader
 	@ln -sf $(REPO_DIR)/herdr/scripts/jira-show.sh $(LOCAL_BIN)/jira-show
-	@ln -sf $(REPO_DIR)/herdr/scripts/space-picker.sh $(LOCAL_BIN)/herdr-space-picker
-	@ln -sf $(REPO_DIR)/herdr/scripts/space-bookmarks.sh $(LOCAL_BIN)/herdr-space-bookmarks
 	@chmod +x $(REPO_DIR)/herdr/scripts/*.sh
 	@echo "  $(YELLOW)~/.config/herdr/setup-tabs.sh$(RESET)"
 	@echo "  $(YELLOW)~/.config/herdr/status.sh$(RESET)"
 	@echo "  $(YELLOW)~/.local/bin/herdr-scaffold-workspace$(RESET)"
 	@echo "  $(YELLOW)~/.local/bin/herdr-gen-spreader$(RESET)"
 	@echo "  $(YELLOW)~/.local/bin/jira-show$(RESET)"
-	@echo "  $(YELLOW)~/.local/bin/herdr-space-picker$(RESET)"
-	@echo "  $(YELLOW)~/.local/bin/herdr-space-bookmarks$(RESET)"
 
 .PHONY: setup-hooks
 setup-hooks: ## Symlink agent integration hooks

@@ -38,25 +38,20 @@ rows = [
   ["branch", "git_status"],
 ]
 
-# Jump to a Space by name. Spaces only: the goto picker (prefix+f) lists every
-# pane, plain shells included.
+# Warp to a Space by name (swmcc.space-icons). Spaces only: the goto picker
+# (prefix+f) lists every pane, plain shells included. ctrl-b bookmarks one.
 [[keys.command]]
 key = "prefix+space"
-type = "popup"
-command = "herdr-space-picker"
-description = "find a Space"
-width = "50%"
-height = "60%"
+type = "plugin_action"
+command = "swmcc.space-icons.warp"
+description = "warp to a Space"
 
-# Bookmarked Spaces: prefix+a, then 1-9 jumps. Bookmark one from prefix+space
-# with ctrl-b.
+# Bookmarked Spaces: prefix+a, then 1-9 jumps.
 [[keys.command]]
 key = "prefix+a"
-type = "popup"
-command = "herdr-space-bookmarks"
+type = "plugin_action"
+command = "swmcc.space-icons.bookmarks"
 description = "jump to a bookmarked Space"
-width = 50
-height = 16
 
 [[keys.command]]
 key = "prefix+g"
