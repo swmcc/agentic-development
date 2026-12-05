@@ -122,17 +122,17 @@ HEADER
   - name: $label
     root: $display
     tabs:
-      - label: agentic
+      - label: "󰚩"   # agentic
         panes:
           - command: claude
           - command: codex
-      - label: git
+      - label: ""   # git
         panes:
           - command: lazygit
-      - label: obsidian
+      - label: "󰠮"   # obsidian
         panes:
           - command: zsh
-      - label: system
+      - label: "󰒓"   # system
         panes:
           - command: zsh
 EOF

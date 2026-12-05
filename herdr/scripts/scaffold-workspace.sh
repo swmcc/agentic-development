@@ -19,9 +19,11 @@
 
 set -uo pipefail
 
-TABS_PLAIN=(obsidian system)
-AGENTIC_TAB="agentic"
-GIT_TAB="git"
+# Tab labels are Nerd Font icons so the tab row leaves room for the status
+# line in config.toml (tab_bar_right).
+TABS_PLAIN=("󰠮" "󰒓")   # obsidian, system
+AGENTIC_TAB="󰚩"   # agentic
+GIT_TAB=""   # git
 
 die() { printf 'scaffold-workspace: %s\n' "$1" >&2; exit 1; }
 note() { printf '  %s\n' "$1"; }
