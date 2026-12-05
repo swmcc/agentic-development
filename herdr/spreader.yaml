@@ -12,153 +12,153 @@ workspaces:
   - name: second_breakfast
     root: ~/Code/second_breakfast
     tabs:
-      - label: agentic
+      - label: "󰚩"   # agentic
         panes:
           - command: claude
           - command: codex
-      - label: git
+      - label: ""   # git
         panes:
           - command: lazygit
-      - label: obsidian
+      - label: "󰠮"   # obsidian
         panes:
           - command: zsh
-      - label: system
+      - label: "󰒓"   # system
         panes:
           - command: zsh
 
   - name: the-mcculloughs.org
     root: ~/Code/the-mcculloughs.org
     tabs:
-      - label: agentic
+      - label: "󰚩"   # agentic
         panes:
           - command: claude
           - command: codex
-      - label: git
+      - label: ""   # git
         panes:
           - command: lazygit
-      - label: obsidian
+      - label: "󰠮"   # obsidian
         panes:
           - command: zsh
-      - label: system
+      - label: "󰒓"   # system
         panes:
           - command: zsh
 
   - name: swmcc.github.io
     root: ~/Code/swmcc.github.io
     tabs:
-      - label: agentic
+      - label: "󰚩"   # agentic
         panes:
           - command: claude
           - command: codex
-      - label: git
+      - label: ""   # git
         panes:
           - command: lazygit
-      - label: obsidian
+      - label: "󰠮"   # obsidian
         panes:
           - command: zsh
-      - label: system
+      - label: "󰒓"   # system
         panes:
           - command: zsh
 
   - name: thoughts
     root: ~/Code/thoughts
     tabs:
-      - label: agentic
+      - label: "󰚩"   # agentic
         panes:
           - command: claude
           - command: codex
-      - label: git
+      - label: ""   # git
         panes:
           - command: lazygit
-      - label: obsidian
+      - label: "󰠮"   # obsidian
         panes:
           - command: zsh
-      - label: system
+      - label: "󰒓"   # system
         panes:
           - command: zsh
 
   - name: experiments.swm.cc
     root: ~/Code/experiments.swm.cc
     tabs:
-      - label: agentic
+      - label: "󰚩"   # agentic
         panes:
           - command: claude
           - command: codex
-      - label: git
+      - label: ""   # git
         panes:
           - command: lazygit
-      - label: obsidian
+      - label: "󰠮"   # obsidian
         panes:
           - command: zsh
-      - label: system
+      - label: "󰒓"   # system
         panes:
           - command: zsh
 
   - name: agentic-development
     root: ~/Code/agentic-development
     tabs:
-      - label: agentic
+      - label: "󰚩"   # agentic
         panes:
           - command: claude
           - command: codex
-      - label: git
+      - label: ""   # git
         panes:
           - command: lazygit
-      - label: obsidian
+      - label: "󰠮"   # obsidian
         panes:
           - command: zsh
-      - label: system
+      - label: "󰒓"   # system
         panes:
           - command: zsh
 
   - name: searchforaproperty.com
     root: ~/Code/searchforaproperty.com
     tabs:
-      - label: agentic
+      - label: "󰚩"   # agentic
         panes:
           - command: claude
           - command: codex
-      - label: git
+      - label: ""   # git
         panes:
           - command: lazygit
-      - label: obsidian
+      - label: "󰠮"   # obsidian
         panes:
           - command: zsh
-      - label: system
+      - label: "󰒓"   # system
         panes:
           - command: zsh
 
   - name: funeralsni
     root: ~/Code/funeralsni
     tabs:
-      - label: agentic
+      - label: "󰚩"   # agentic
         panes:
           - command: claude
           - command: codex
-      - label: git
+      - label: ""   # git
         panes:
           - command: lazygit
-      - label: obsidian
+      - label: "󰠮"   # obsidian
         panes:
           - command: zsh
-      - label: system
+      - label: "󰒓"   # system
         panes:
           - command: zsh
 
   - name: jotter
     root: ~/Code/jotter
     tabs:
-      - label: agentic
+      - label: "󰚩"   # agentic
         panes:
           - command: claude
           - command: codex
-      - label: git
+      - label: ""   # git
         panes:
           - command: lazygit
-      - label: obsidian
+      - label: "󰠮"   # obsidian
         panes:
           - command: zsh
-      - label: system
+      - label: "󰒓"   # system
         panes:
           - command: zsh
 

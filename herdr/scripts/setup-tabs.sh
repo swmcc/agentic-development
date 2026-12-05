@@ -14,11 +14,11 @@ for ws in $workspaces; do
     echo "Setting up tabs for $ws..."
 
     # Rename first tab, then add the rest
-    herdr tab rename "${ws}:t1" "agentic"
+    herdr tab rename "${ws}:t1" "󰚩"   # agentic
 
-    herdr tab create --workspace "$ws" --label "git"
-    herdr tab create --workspace "$ws" --label "obsidian"
-    herdr tab create --workspace "$ws" --label "system"
+    herdr tab create --workspace "$ws" --label ""   # git
+    herdr tab create --workspace "$ws" --label "󰠮"   # obsidian
+    herdr tab create --workspace "$ws" --label "󰒓"   # system
 done
 
 echo "Done - all tabs created"
