@@ -31,7 +31,7 @@ Namespace defaults to `dev`. The script refuses anything but dev and qa. Never e
 Locking (shadow → enforce):
 
 ```
-💂🔑⛓️ *The Turnkey's locked <ns>* · _locks it, leaves it, lets the triage room deal with the screaming_
+<!here> 💂🔑⛓️ *The Turnkey's locked <ns>* · _locks it, leaves it, lets the triage room deal with the screaming_
 
 *Namespace:* <ns>
 *Mode:* shadow → *enforce*
@@ -49,7 +49,7 @@ Shout in <#C0CQ6J76J92>, where Joe and Dylan are triaging.
 Unlocking (enforce → shadow):
 
 ```
-💂🔑🔓 *The Turnkey's let <ns> out* · _locks it, leaves it, lets the triage room deal with the screaming_
+<!here> 💂🔑🔓 *The Turnkey's let <ns> out* · _locks it, leaves it, lets the triage room deal with the screaming_
 
 *Namespace:* <ns>
 *Mode:* enforce → *shadow*
@@ -62,6 +62,7 @@ Unlocking (enforce → shadow):
 💂 _The Turnkey, Stephen's jailer: locks it for enforce, unlocks it for shadow, and posts every turn of the key. Reply here and he'll see it._
 ```
 
+- Both posts open with `<!here>`, so everyone in the channel is pinged on every lock and unlock.
 - The guide and triage lines go only on a dev lock. QA has no triage room.
 - `*Why:*` only when I've given a reason; otherwise leave the line out.
 - The time comes from `date +%H:%M` straight after the switch, never a guess or an earlier reading.
