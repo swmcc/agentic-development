@@ -32,7 +32,7 @@ Collie can't do this part itself, because only a Claude session can read Slack. 
 
 They combine: `/mr-sweep all --author lee --repo graph-manager` takes every new graph-manager MR from Lee.
 
-The `/muster` timer runs `all --author steve,ryan,paddy --rest 5 --first steve`: every MR from Steve Church, Ryan Wilson and Paddy McDermott, 1 in 5 from anyone else, Steve's before all else.
+The `/muster` timer runs `all --first steve,ryan,paddy` every 30 minutes: every MR, with Steve Church's, Ryan Wilson's and Paddy McDermott's ahead of all else.
 
 ## 0. On a timer, the gate comes first
 
@@ -99,7 +99,9 @@ python3 $S/rereview.py [--repo ...] --out <scratchpad>/rereview > <scratchpad>/m
 
 It compares what each MR changes now against what it changed when I last commented, each against its own base. A rebase that changes nothing is left alone; new commits, an amend or a force-push come back. Each `selected` row carries the version I reviewed and the current one, and `--out` saves both versions' diffs.
 
-They share the cap: priority-room MRs first, then re-reviews (MRs someone has asked for a re-review of first, then RBAC/GBAC ones), then #collective-mrs. Claim them the same way. A re-review reads only what changed between the two versions, checks each of my earlier comments for whether it was addressed, and is graded on the standards like any review: if what blocked is fixed and nothing new blocks, it approves. When the summary lists an earlier blocking comment as fixed, it says "(was blocking)", never "(blocking", which `post-and-finish.sh` reads as a live block and refuses to post an approval over. Its draft goes under today's date; if that name is taken (a same-day re-review), add `-rereview` before `.md`. Its Slack reply goes in the thread that asked for the re-review if there is one, otherwise in the original post's thread.
+They share the cap: priority-room MRs first, then re-reviews (MRs someone has asked for a re-review of first, then RBAC/GBAC ones), then #collective-mrs. Claim them the same way. A re-review reads only what changed between the two versions, checks each of my earlier comments for whether it was addressed, and is graded on the standards like any review: if what blocked is fixed and nothing new blocks, it approves. When the summary lists an earlier blocking comment as fixed, it says "(was blocking)", never "(blocking", which `post-and-finish.sh` reads as a live block and refuses to post an approval over. Its draft goes under today's date; if that name is taken (a same-day re-review), add `-rereview` before `.md`.
+
+**A re-review is seen through by whoever did the first one.** Run the routing (step 4) on it like any MR, with two differences. The voice is the one that signed my earlier draft, so the author hears from the same Sweep both times: `python3 $S/voice.py earlier <repo> <iid>` (`none` means route as usual). The consults are judged on what changed since that review, not the whole MR. A Dr. Sweep lead or a Prof. consult on a re-review counts toward the round's ten test-running reviews like any other; one that misses the cut waits for the next round, ahead of new MRs. Its Slack reply goes in the thread that asked for the re-review if there is one, otherwise in the original post's thread.
 
 ## 3. Show the shortlist
 
@@ -115,18 +117,22 @@ python3 $S/state.py claim <url> <url> ...
 
 Run `/review-mr --no-hold <url> <url> ...` with the selected links (or the links given as arguments). For more than one link it follows its own "Several MRs at once" flow: overlap groups, one agent per group in parallel, a draft per MR. Take its report, then carry on here instead of waiting for me to say "post". For this sweep, the request to post has already been given.
 
-**Pick the Sweep for each MR.** Before starting the reviews, run `~/.claude/skills/sweep/SKILL.md` steps 1 to 4 on every selected MR, including its cap of three test-running reviews per round (the rest are released from their claim and wait for the next round). Name the lead and any consults in the shortlist (`🧑‍⚕️ Dr. + 👮`, `🧑‍🌾 Mr. + 🧑‍🏫`, `👵 Granny voice`). Each MR's review agent follows the lead's steps 1 and 2 with the consults' extras added. A draft signed by any persona other than Mr. Sweep already carries its sign-off, so in step 5 don't run `sign.py` on it. Everything else (no hold, posting, Slack replies, the log) stays this round's.
+**Pick the Sweep for each MR.** Before starting the reviews, run `~/.claude/skills/sweep/SKILL.md` steps 1 to 4 on every selected MR, including its cap of ten test-running reviews per round (the rest are released from their claim and wait for the next round). Granny's 1-in-5 school day is fixed by the MR's link, never a fresh roll: `python3 $S/voice.py school-day <url>`. Name the lead, any consults and the voice in the shortlist (`🧑‍⚕️ Dr. + 👮`, `🧑‍🌾 Mr. + 🧑‍🏫`, `👵 Granny voice`).
+
+Each MR's review agent follows the lead's steps 1 and 2 with the consults' extras added, and writes the review in the signing persona's words: their opening line, their sign-off and their notes file (`patients.md`, `grandchildren.md`, `class-list.md`, `suspects.md`) for the tone line. When the voice isn't Mr. Sweep's, the agent also writes that persona's Slack reply from their step 4 template, filled in for this MR, adding `(👮 Sergeant Sweep called in)` or `(🧑‍🏫 Prof. Sweep called in)` after the MR link when they were, and returns it with the draft. Mr. Sweep's own reviews get no Slack text from the agent; `slack_reply.py` writes his.
+
+Everything else (no hold, posting, Slack replies, the log) stays this round's. Where a persona's skill says "show it, then post on my word", the round's step 5 applies instead: the request to post has already been given.
 
 ## 5. Post each review
 
-Unless `--no-post` was given, post the drafts one MR at a time, in the order the reviews finished. Sign each draft first, so the author knows an agent wrote it:
+Unless `--no-post` was given, post the drafts one MR at a time, in the order the reviews finished. Sign each draft first, so the author knows an agent wrote it. `sign.py` only signs Mr. Sweep's drafts; one another Sweep has signed is left as it is, so it's safe to run on every draft:
 
 ```bash
 python3 $S/sign.py <draft.md>
 bash ~/.claude/skills/review-mr/scripts/post-and-finish.sh <group/project> <iid> <draft.md>
 ```
 
-`sign.py` adds one line to the end of the summary note, which posts once per MR: *🧑‍🌾 Reviewed by Mr. Sweep, collie's shepherd: Stephen's review agent, working to his review standards. Reply here and he'll see it.* It's safe to run twice. With `--no-post`, don't sign: I'll be posting those myself.
+`sign.py` opens the summary note with his line, *🧑‍🌾 **Mr. Sweep has been round the flock.** Collie brought this one in, so I've had a good look over it.*, and closes it with his sign-off, *🧑‍🌾 Reviewed by Mr. Sweep, collie's shepherd: Stephen's review agent, working to his review standards. Reply here and he'll see it.* The summary note posts once per MR. It's safe to run twice. With `--no-post`, don't sign: I'll be posting those myself.
 
 `<group/project>` is the MR's full project path, e.g. `whitedotspace/collective-os/services/graph-manager`. The script refuses to post if:
 - the draft's `Verdict:` line disagrees with its `(blocking` marks
@@ -144,7 +150,7 @@ Once every review is posted, tell the authors where they asked. Write the run's 
 python3 $S/slack_reply.py <scratchpad>/mr-sweep/channel.txt <scratchpad>/mr-sweep/reviews.json
 ```
 
-It groups the posted reviews by the newest channel post that links each MR, so a bump gets the reply, and there's one reply per post, never one per MR. Send each with `slack_send_message` (`channel_id: C0AKFUXG80J`, `thread_ts`, `message: text`). It covers every posted verdict: approved, changes requested and comments. A review that failed to post gets no reply.
+It matches each posted review to the newest channel post that links its MR, so a bump gets the reply. **Whoever signed the review answers, in their own words.** Mr. Sweep's reviews on a post share one reply, his opening line, a line per MR (naming any consult he called in) and his sign-off. Every other voice replies once per MR with the `slack` text its agent wrote, so Dr. Sweep's diagnosis, Granny's biscuits, the Prof.'s grade and the Sergeant's charge sheet each reach the thread intact. A persona review with no `slack` text falls back to a line in Mr. Sweep's reply and is listed under `fallback`: say so in the report. Send each reply with `slack_send_message` (`channel_id: C0AKFUXG80J`, `thread_ts`, `message: text`), in the order given. It covers every posted verdict: approved, changes requested and comments. A review that failed to post gets no reply.
 
 Then do the same for the priority room, with `priority.txt`, and send its replies with `channel_id: C0CB4EKSHDW`. An MR posted in both rooms gets a reply in each, so the RBAC/GBAC room can see it's done without going to #collective-mrs. A post forwarded into the room has its own thread there; reply to that.
 
@@ -163,7 +169,7 @@ Then release this run's claims with `python3 $S/state.py release <url> ...`, pos
 
 Save it after posting, so a run that fails part way reads the same messages again next time. Don't save it for a run made with only MR links, since that run never read Slack.
 
-Open the report with `🧑‍🌾 Mr. Sweep` and one line on what this run did, e.g. "🧑‍🌾 Mr. Sweep: 3 reviewed, 2 approved, 1 changes requested". Then report one line per MR: `repo!iid` with its link, the verdict, the number of comments, and **posted**, **not posted** (with the reason), or **draft only** (with `--no-post`). After that, list what's still over the cap, which the next run picks up.
+Open the report with `🧑‍🌾 Mr. Sweep` and one line on what this run did, e.g. "🧑‍🌾 Mr. Sweep: 3 reviewed, 2 approved, 1 changes requested". Then report one line per MR: who signed it (and any consults), `repo!iid` with its link, the verdict, the number of comments, and **posted**, **not posted** (with the reason), or **draft only** (with `--no-post`). Add "school day" when the dice put Granny on it. After that, list what's still over the cap, which the next run picks up.
 
 ## 7. Log it to the sweep page
 
@@ -176,6 +182,7 @@ Every run that read new messages writes one document, even if nothing in them wa
   "reviews": [
     {"repo": "graph-manager", "iid": 836, "url": "<MR link>", "title": "<title>", "author": "<gitlab username>",
      "verdict": "APPROVE|CHANGES|COMMENTS", "comments": 2, "status": "posted|not_posted|draft_only",
+     "lead": "mr|dr", "voice": "mr|dr|granny", "consults": ["sergeant", "prof"], "school_day": false,
      "note": "<what post-and-finish.sh printed, only when not_posted>"}
   ],
   "over_cap": [{"repo": "...", "iid": 0, "url": "..."}],
@@ -183,7 +190,7 @@ Every run that read new messages writes one document, even if nothing in them wa
 }
 ```
 
-`skipped` counts `candidates.json`'s skipped rows by `skip_reason`. **Write the document as soon as the first review is posted, and update it after each one after that**, using `update` with `if_version` from the previous write and the whole `reviews` list. That way the page shows each MR as it lands, rather than only when the slowest review finishes. A failed post is recorded as `not_posted` with its reason. The page lists those under "Needs you". Once I've posted one from collie, set its `status` to `posted` in that sweep's document, so it drops off the list.
+`skipped` counts `candidates.json`'s skipped rows by `skip_reason`. The same rows, each with its `slack` text added, are what step 5b reads; leave `slack` out of the page document. **Write the document as soon as the first review is posted, and update it after each one after that**, using `update` with `if_version` from the previous write and the whole `reviews` list. That way the page shows each MR as it lands, rather than only when the slowest review finishes. A failed post is recorded as `not_posted` with its reason. The page lists those under "Needs you". Once I've posted one from collie, set its `status` to `posted` in that sweep's document, so it drops off the list.
 
 ## 8. Notify in herdr
 

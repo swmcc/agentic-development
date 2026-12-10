@@ -1,7 +1,7 @@
 ---
 name: drover
 description: Drive Stephen's own open MRs home. Finds every MR he's put up (by hand or through /stray), fixes red pipelines, works through every outstanding review note and replies on its thread, asks the reviewers to look again through Postie in #collective-developers (grouped per person), merges what's fully approved and green, and moves its ticket to QA or Done. Logs each run to the Drover page. Use when the user types /drover, or asks to chase, finish, push through or round up his open MRs, or to check his MRs for reviews and act on them.
-argument-hint: "[--round <token>] [--no-merge] [--no-fix] [--dry-run] [MR link...]"
+argument-hint: "[--round <token>] [--tickets] [--no-merge] [--no-fix] [--dry-run] [MR link...]"
 model: sonnet
 ---
 
@@ -18,6 +18,7 @@ model: sonnet
 | `--no-merge` | report what's ready, but don't merge it |
 | `--no-fix` | don't start fixer agents; report what needs work |
 | `--dry-run` | scan and report only: no pushes, no Slack, no merges, no Jira |
+| `--tickets` | the ticket sweep instead of the MR round: check every Peer Review and In Progress ticket of Stephen's against its MRs, and move or flag the ones that are in the wrong place (see "Ticket sweep" below). `/muster` runs it at 08:40 and 17:05 |
 
 ## 0. On a timer, the gate comes first
 
@@ -97,6 +98,7 @@ glab api -X PUT "projects/<url-encoded project>/merge_requests/<iid>/merge" -f s
 **Then move its ticket in the same step.**
 1. Read the ticket's status. If it's already where the MR's `on_merge` says (`QA`, `Done` or `In Progress`), leave it and say so.
 2. Otherwise call `getTransitionsForJiraIssue` and pick the transition whose `to.name` is `on_merge`. In COS today, QA is `111`, Done is `31` and In Progress is `21`. Run `transitionJiraIssue` (cloudId `28feb242-73cf-475d-8304-4c5b3fd27dcc`).
+   **A ticket going to QA is assigned to Karim in the same step**: `editJiraIssue` with `assignee` `{"accountId": "712020:3d57e79b-be4e-4bf5-a825-79edf220ab4f"}`. QA is his queue, and a QA ticket left on Stephen never reaches him. Do the same when a ticket is already in QA but still assigned to Stephen. Done and In Progress keep their assignee.
 3. If the MR has no `on_merge` line, don't guess: report it under Needs you.
 
 **`In Progress` means the MR is one part of its ticket.** `/raise-mr` writes it when the diff doesn't cover every acceptance criterion. The ticket stays open, and the MR's description says what it covers and what it leaves. On merge, don't move the ticket to QA and don't write a test plan, because a plan on an unfinished ticket only lists the work left as ❌. Instead, add one comment to the ticket: `<repo>!<iid> merged (<merge commit, short>): covers <…>; still to do: <…>`, taken from the description. The test plan comes when the MR that finishes the ticket merges with `On merge: … to QA`.
@@ -255,6 +257,22 @@ The fresh scan matters: this run's merges, pushes and asks changed the rows, and
 ## 9. Heartbeat
 
 Every run that got past the gate, quiet ones included, writes one heartbeat. Send it alongside the run's last tool call, as a parallel call in the same message, never as a round trip of its own, since each round trip re-reads the whole session. It's one `ArtifactData` `set` on the **Drover** page: `collection: "beats"`, `doc_id: "b<unix seconds now>"`, no `if_version`, data `{"at": "<ISO 8601 with offset>", "outcome": "<nothing changed, or this run's one-line summary>", "waiting_on": <the waiting-on list, as printed>}`. Take `waiting_on` from the `state.py waiting-on` output this run printed, run again after any `replied`, `done`, `pending` or `clear`. The page's Waiting on section is the newest heartbeat's list. The page's last-run and next-run line reads it, along with the schedule `/muster` records, so it always says when the Drover last ran even after a quiet hour. Skip it for a `--dry-run`.
+
+## Ticket sweep (`--tickets`)
+
+The MR round moves a ticket only when one of Stephen's MRs merges with an "On merge" line. Tickets fall through that: an MR merged with no On merge line, a part MR whose ticket was left in Peer Review, an MR closed in favour of someone else's, a ticket in Peer Review whose MR was never raised. This sweep finds them. It runs after the gate (step 0) and replaces steps 1 to 8: no MR scan, no merges, no fixers.
+
+1. **Read the tickets.** One JQL (cloudId `28feb242-73cf-475d-8304-4c5b3fd27dcc`), fields `status` only: `assignee = currentUser() AND status in ("Peer Review", "In Progress")`. The result is large, so read it from the saved file and write `{"KEY": "Status", ...}` to `<scratchpad>/drover/ticket-status.json`.
+2. **Check them against GitLab.**
+
+   ```bash
+   python3 $D/scripts/tickets.py <scratchpad>/drover/ticket-status.json > <scratchpad>/drover/tickets.json
+   ```
+
+   One row per ticket with its MRs (any author, matched on the key in the title or branch), each MR's state and "On merge" line, and a verdict: `move` (with `move_to`), `flag` (with `why`) or `ok`.
+3. **Move** each `move` row, unless `--dry-run`: `getTransitionsForJiraIssue`, the transition whose `to.name` is `move_to`, then one comment saying which MR merged and what its On merge line says. Moving to **QA** on a ticket on the RBAC/GBAC epic (parent `COS-3789` or label `rbac-gbac`) also writes its test plan, as step 2 does after a merge. Moving to **QA** also assigns the ticket to Karim, as the MR round does. Never move a ticket assigned to someone else.
+4. **Don't guess on a `flag`.** An MR merged with no On merge line, one closed in favour of another, or a Peer Review ticket with no MR all need Stephen's call: list them, don't move them. For a closed MR whose closing note names a replacement, check whether the replacement merged and say so in the line.
+5. **Record and report.** One line in today's daily note under the tasks: `- 🐂 Ticket sweep (<morning|evening>): moved <n>, <n> need you: <KEY> (<why>), ...`. Report the same, moved first, then Needs you, one line each with the ticket linked. If nothing moved and nothing was flagged, the line is `- 🐂 Ticket sweep (<morning|evening>): nothing out of place`. Write the heartbeat (step 9) with that line as the outcome.
 
 ## On a timer
 

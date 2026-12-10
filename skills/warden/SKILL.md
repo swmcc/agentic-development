@@ -1,16 +1,16 @@
 ---
 name: warden
-description: The Warden, RBAC/GBAC's end-of-day report to #rbacgbacdev. How far the epic COS-3789 moved since the last report (% done then and now), what finished, what's in flight, what's new, which MRs went up or got reviewed, and the work with no ticket (Confluence pages, Postie asks, Karim's test work, decisions and ways of working agreed in the room). Runs unattended at 16:15 as a cloud routine; its 09:30 morning round (`--morning`) runs locally from /muster so it can check GitLab. Use when the user types /warden, or asks for today's RBAC/GBAC report or digest, or "what moved on RBAC today".
-argument-hint: "[--draft] [--morning]"
+description: The Warden, RBAC/GBAC's end-of-day report to #rbacgbacdev. How far the epic COS-3789 moved since the last report (% done then and now), what finished, what's in flight, what's new, which MRs went up or got reviewed, and the work with no ticket (Confluence pages, Postie asks, Karim's test work, decisions and ways of working agreed in the room). The 16:15 report, the 09:30 morning round (`--morning`) and the 15:30 flip report on what enforce is doing to dev (`--flip`) all run locally as /muster timers. Use when the user types /warden, or asks for today's RBAC/GBAC report or digest, or "what moved on RBAC today", or for the flip report, "what the flip did" or the day's refusals on dev.
+argument-hint: "[--draft] [--morning | --flip]"
 ---
 
 🗝️ **The Warden** keeps the RBAC/GBAC gate and, at the end of each day, reports who did what at it. It's there to keep everyone honest, me included. So it reports what the sources show, never what was planned, and says so when a source didn't answer.
 
-Epic **COS-3789**, room **#rbacgbacdev** (`C0CB4EKSHDW`). `--draft` shows the report and posts nothing.
+Epic **COS-3789**, room **#rbacgbacdev** (`C0CB4EKSHDW`). `--draft` shows the report and posts nothing. `--flip` is the flip report (section 8).
 
-The 16:15 report must run with nobody at the keyboard: sections 1 to 6 use only the Jira, Confluence and Slack connectors. No local files, no `glab`, no vault.
+**The 16:15 report runs locally as a `/muster` timer (from 10 Dec)**, with nobody at the keyboard, so it never stops to ask. Sections 1 to 6 still use only the Jira, Confluence and Slack connectors. Its old cloud routine ([trig_019BRuNTxoH7af6g9X7LwwFC](https://claude.ai/code/routines/trig_019BRuNTxoH7af6g9X7LwwFC)) is switched off and its copy of sections 1 to 6 is no longer kept in step: don't turn it back on, or the room gets two reports.
 
-**The cloud routine carries its own copy of sections 1 to 6** ([routine](https://claude.ai/code/routines/trig_019BRuNTxoH7af6g9X7LwwFC)), because the cloud can't read this laptop. Change both together.
+**The timer gate.** When the prompt carries `--round <token>` (a `/muster` timer), every round (the report, the morning round and the flip report) first runs `python3 ~/.claude/skills/muster/scripts/round.py gate warden <token>`. Only `go` carries on. On `superseded`, `CronDelete` every job in this session whose prompt carries that token, reply `📯 superseded by a newer /muster: timers here removed`, and stop. Run by hand, skip this. Section 6's one-report-a-day rule and the morning round's step 2 still stop a second post on the same day.
 
 The morning round (section 7) is different: it runs locally as a `/muster` timer, because it has to check GitLab with `glab` before chasing anyone about an MR. The repos are private, so the cloud can't see a review or an approval, and it kept paging people who had already done the review. Its old cloud routine (`trig_01YYvaTqbmp9QN3hPvRj1JGT`) is switched off.
 
@@ -59,6 +59,15 @@ Jira, cloudId `28feb242-73cf-475d-8304-4c5b3fd27dcc`, `searchResultMode: "all"` 
 | new since | `(parent = COS-3789 OR labels = rbac-gbac) AND created >= "<at>"` |
 
 `% done = done / total`, rounded to a whole number. Not Required counts as Done in Jira's own figure, so it does here; list retirements separately so they aren't mistaken for delivery. A ticket in QA or Peer Review is moving, not finished, even if it carries an old resolution date.
+
+**Tell a defect from a follow-up, and say which.** Of the tickets that are new since the baseline, each is one of two things:
+
+- **A defect** — a bug report: something is wrong in code that shipped. A wrong audit label, a spoofable actor, a connection that wedges, a refusal reported as success. These are the ones that matter: they get named, owned and chased.
+- **Low-hanging fruit** — a NAB, a NIT or a review follow-up: a CHANGELOG line, a narrower type, a missing test on a path that works, wording. Raising these is good practice, not a failure.
+
+Judge it from what the summary describes, not from the label: a summary that describes a wrong behaviour is a defect, one that asks for tidying, a note or a narrower type is fruit. When it is genuinely both, call it a defect.
+
+**Fruit is never a problem.** It never gates the soak, it is never chased by name, and a pile of it is a sign the reviews are biting. Group it, size it (most carry `size-XS`), and say where several share a file or one MR's review so they merge into one pass. Where fruit is the right work for a junior or a gap between bigger pieces, say so in a few words.
 
 **The number can go down.** New tickets grow `total`. Say so plainly when it happens ("3% to 3%: two finished, four added").
 
@@ -169,8 +178,14 @@ _The enforce flip ([COS-2030](https://whitespaceventures.atlassian.net/browse/CO
 
 ​
 ## 🆕 New in the epic
-| Ticket | What | Who |
+**Defects (<n>)** — these are the ones that need an owner
+| Ticket | What is wrong | Who |
 |---|---|---|
+
+**Low-hanging fruit (<n>)** — follow-ups and NITs, quick wins, nothing gated on them
+| Ticket | What | Batches with |
+|---|---|---|
+(one line under it where several share a file or an MR's review, and who could pick them up)
 
 
 ​
@@ -222,7 +237,7 @@ If Jira or Slack failed outright, post nothing and say why: a report with a sile
 
 ## 7. The morning round (`--morning`)
 
-**The timer gate.** When the prompt carries `--round <token>` (a `/muster` timer), first run `python3 ~/.claude/skills/muster/scripts/round.py gate warden <token>`. Only `go` carries on. On `superseded`, `CronDelete` every job in this session whose prompt carries that token, reply `📯 superseded by a newer /muster: timers here removed`, and stop. Run by hand, skip this. Step 2 below still stops a second round on the same day.
+The timer gate at the top applies here too.
 
 At 09:30 the next working day, the Warden goes back to its last report and chases what it was waiting on. Once per question: a question gets one morning nudge, the day after it first appears. After that it stays on the 16:15 report with its "since" date, so its age is visible without anyone being pinged daily.
 
@@ -247,4 +262,55 @@ At 09:30 the next working day, the Warden goes back to its last report and chase
 🗝️ _The Warden's morning round, for Stephen. Reply here and he'll see it._
 ```
 
-A question answered since the report stays in the list struck through, with the name in plain text so nobody is paged for it, and a few words on the answer. When a comment on the ticket since the ask records the answer, link it (`?focusedCommentId=<id>`) so readers know it's on the ticket too; otherwise end at the few words. If everything was answered, post nothing. Never post a morning round as a separate top-level message (the broadcast thread reply is the one post), and never a second one in the same thread.
+A question answered since the report stays in the list struck through, with the name in plain text so nobody is paged for it, and a few words on the answer. When a comment on the ticket since the ask records the answer, link it (`?focusedCommentId=<id>`) so readers know it's on the ticket too; otherwise end at the few words. **If everything was answered, still post one reply**, the same way (in the report's thread, `reply_broadcast: true`), but **from Postie**: Postie passing on that the Warden told it there's nothing to chase, because every ask was answered. Keep it short and funny, worded fresh each day, with the Warden grumbling off-stage. List each answered ask in a few words with the name in plain text, so nobody is paged, and use no mentions at all. It ends with the Postie footer, not the Warden's. For example:
+
+```
+Morning all. The Warden's just been down to the sorting office, slammed his big ring of keys on my counter and told me to pass this on: nothing to chase today. Every ask from yesterday's been answered, and he's not happy about it. He'd polished the keys and everything.
+• Ryan: engine-api!708 reviewed, approved and merged by teatime
+• Steve: engine!1418 and graph-manager!1056 both approved and merged
+He says he'll be back at half nine tomorrow and he expects a fight. I've put the kettle on for him.
+
+:postbox: _Sent by Postie, Stephen's messenger, on the Warden's behalf. Reply here and Stephen will see it._
+```
+
+This all-clear counts as the day's round: step 2 also stops on a Postie reply from today that says it's on the Warden's behalf.
+
+If there were no report Waiting on lines due a nudge and no Postie asks at all, post nothing. Never post a morning round as a separate top-level message (the broadcast thread reply is the one post), and never a second one in the same thread.
+
+## 8. The flip report (`--flip`)
+
+The Warden's special report on what enforce is doing to dev, posted at 15:30 on weekdays as a `/muster` timer. Dev went to enforce at 12:10 on Mon 7 Dec 2026 ([COS-2030](https://whitespaceventures.atlassian.net/browse/COS-2030)); the first two were posted by hand on 7 and 8 Dec. It reads the audit log, so it runs only here: the cloud can't reach the cluster. The timer gate at the top applies.
+
+`F=~/.claude/skills/rbac-flip/scripts/flip.sh`. Everything below is read only. **The Warden never switches a namespace.** If the verdict is that dev should go back to shadow, the report says so and leaves the switch to Stephen and the Turnkey.
+
+1. **One a day.** Search `"special report"` in `#rbacgbacdev` from Stephen, `on:<today>`. If today's is there, stop.
+2. **The baseline** is the last flip report: `slack_search_public_and_private`, keywords `["\"flipdigest:dev\""]`, `in:<#C0CB4EKSHDW> from:<@U082BL09HK4>`, newest first, and take `at` and `total` from its marker line (`flipdigest:dev at=<ISO> total=<n>`). If none carries a marker, use the 8 Dec report: `at=2026-12-08T15:01:00+00:00`, and read its text (`slack_read_thread`, `C0CB4EKSHDW`, `1796743006.608179`) for what it called fixed, harmful and noisy.
+3. **The mode.** `$F status dev` and `$F status qa`. If dev is back in shadow, say so on the first line: the report is then about what shadow logs, not what enforce refuses.
+4. **The refusals.** `$F refusals dev <at>`. The first line is the total and how many were enforced; each line after it is one group as JSON (`n`, `action`, `operation`, `resource`, `required`, `tool`, `who`, `name`, `first`, `last`, `reason`). If it prints `no result` (gcloud auth has expired), **post nothing**: a flip report without the audit is worse than none. Add `- 🗝️ Flip report not posted: gcloud auth expired, run \`! gcloud auth login\`` to today's daily note under the tasks, and stop.
+5. **Sort the groups** the way the 7 Dec report did, merging groups one cause covers:
+   - **Harm:** a real person refused something they need to do their work (a named user, not `system`, not a test fixture). Name the person, the app or tool, how many times and between when.
+   - **Noise:** `system` writes, test fixture grants, guards that refuse in every mode, and anything a ticket already marks as intended. Count it, say what share of the total it is, name the biggest source.
+   - **Fixed:** a harm or noise source from the last report with no rows since. Give the time of its last row.
+   For each harm, check the epic for a ticket (`(parent = COS-3789 OR labels = rbac-gbac) AND text ~ "<tool or resource>"`). Name it if there is one; if there isn't, say "no ticket yet". Never raise one unattended.
+6. **The epic.** Jira, as in section 2: tickets in the epic resolved since the flip (`resolved >= "2026-12-07 12:10"`), and how many are in QA now.
+7. **QA.** One line on whether QA is still in shadow and what stands before it locks: `$F ceilings qa` gives the orgs that would lose Desktop and the App Store.
+8. **Post it** in #rbacgbacdev (`C0CB4EKSHDW`) and #collective-team (`C0A72N1PWBD`), the same text in both, in this shape:
+
+```
+:old_key: *The Warden's special report: day <n> of enforce on dev* · <https://claude.ai/artifact/5pSUhVpXm72p9oEA5Vu2uF|Who's Been Lifted?>
+
+*Verdict: <good | meh | bad>, <a few words>. Dev stays in enforce.*   (or: "Dev should go back to shadow: that's Stephen's call.")
+
+• *Fixed:* <what from the last report has stopped, with the time of its last row>
+• *Closed:* <n> tickets on the epic since the flip, and <n> more are in QA.
+• *New harm:* <who, what, how many times, between when, what happens to their work, the ticket or "no ticket yet">
+• *Still noisy:* <the biggest noise source, its count and share>
+• *Before QA locks:* <what the ceilings check shows>
+<total> refusals since <the baseline, "yesterday's report" or a time>, <enforced> enforced.
+
+flipdigest:dev at=<now, ISO 8601> total=<total>
+:old_key: _Kept by the Warden, Stephen's gatekeeper: what the audit log shows, never what was planned. Reply here and he'll see it._
+```
+
+   Day one is Mon 7 Dec, so the day number counts calendar days. Drop a bullet with nothing in it. No mentions, no `<!here>`: harm is named in plain text, and the people who need to act are chased by Postie, not paged by the report. The doc link is to the 7 and 8 Dec write-up as it stands; the report doesn't edit it. British spelling, no em or en dashes, no Oxford comma.
+9. **Note it** in today's daily note under the tasks: `- 🗝️ Flip report, day <n>: <total> refusals, verdict <verdict> ([msg](<#rbacgbacdev link>))`.

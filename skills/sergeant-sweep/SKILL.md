@@ -39,7 +39,17 @@ Run `open-in-nvim.sh` on the draft and show me a short summary (as /review-mr st
 
 On my word, post with `bash ~/.claude/skills/review-mr/scripts/post-and-finish.sh <group/project> <iid> <draft>`. A failure leaves the hold on; tell me what it printed.
 
-When Mr. Sweep's round hands him an MR, the round's own posting and Slack steps apply instead, and the request to post has already been given.
+In Mr. Sweep's round he's only ever a consult: the round's own posting and Slack steps apply, the request to post has already been given, and the Slack reply is the lead's (or Granny's), which names him as called in. His own Slack message below is for when he's run directly.
+
+### Record his verdict for the Oracle
+
+Once his review is posted, whether he ran it himself or was called in as a consult, add one line to `~/Documents/Code/consistency-agent/runs/changes/pending.jsonl` (create the folder if it's missing):
+
+```json
+{"mr": "<MR url>", "reviewed": "YYYY-MM-DD", "charge_sheet": "<free to go | let off with a caution | nicked>", "fails": ["SC-nn", ...], "why": "<his one line>"}
+```
+
+`fails` lists the domain 05 principles his blocking findings break, by ID. Leave it empty if none do. This is my verdict on the change, kept for the Oracle's change-test bar. `runs/` is gitignored, so it stays on this laptop. The Oracle's watch runs `check-change` on the MR once it merges and puts the two side by side. Nothing is posted.
 
 ## 4. Answer the review ask in Slack
 
