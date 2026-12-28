@@ -25,6 +25,23 @@ TABS_PLAIN=("󰠮" "󰒓")   # obsidian, system
 AGENTIC_TAB="󰚩"   # agentic
 GIT_TAB=""   # git
 
+# Spaces made before the icons have the plain names. Rename those tabs rather than
+# missing them and adding a second set.
+adopt_old_tabs() {
+  local ws="$1" old new tab
+  while IFS='|' read -r old new; do
+    [ -z "$(tab_id_by_label "$ws" "$new")" ] || continue
+    tab=$(tab_id_by_label "$ws" "$old")
+    [ -n "$tab" ] || continue
+    herdr tab rename "$tab" "$new" >/dev/null 2>&1 </dev/null && note "renamed $old -> $new"
+  done <<EOF
+agentic|$AGENTIC_TAB
+git|$GIT_TAB
+obsidian|${TABS_PLAIN[0]}
+system|${TABS_PLAIN[1]}
+EOF
+}
+
 die() { printf 'scaffold-workspace: %s\n' "$1" >&2; exit 1; }
 note() { printf '  %s\n' "$1"; }
 
@@ -101,6 +118,8 @@ scaffold() {
   cwd=$(ws_cwd "$ws"); [ -n "$cwd" ] || cwd="$HOME"
   slug=$(slugify "$label")
   printf '\n%s (%s)  cwd=%s\n' "$ws" "$label" "$cwd"
+
+  adopt_old_tabs "$ws"
 
   # tab 1: agentic — reuse the workspace's existing root tab rather than adding one
   tab=$(tab_id_by_label "$ws" "$AGENTIC_TAB")
