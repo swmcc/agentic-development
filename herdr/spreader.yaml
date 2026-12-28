@@ -3,7 +3,7 @@
 # Run: herdr-spreader apply --file ~/.config/herdr/spreader.yaml
 #
 # Standard layout per workspace:
-#   agentic  - claude code (left pane) + codex (right pane)
+#   agentic  - claude code (left pane) + omp (right pane)
 #   git      - lazygit
 #   obsidian - plain shell
 #   system   - plain shell
@@ -15,7 +15,7 @@ workspaces:
       - label: "󰚩"   # agentic
         panes:
           - command: claude
-          - command: codex
+          - command: omp
       - label: ""   # git
         panes:
           - command: lazygit
@@ -32,7 +32,7 @@ workspaces:
       - label: "󰚩"   # agentic
         panes:
           - command: claude
-          - command: codex
+          - command: omp
       - label: ""   # git
         panes:
           - command: lazygit
@@ -49,7 +49,7 @@ workspaces:
       - label: "󰚩"   # agentic
         panes:
           - command: claude
-          - command: codex
+          - command: omp
       - label: ""   # git
         panes:
           - command: lazygit
@@ -66,7 +66,7 @@ workspaces:
       - label: "󰚩"   # agentic
         panes:
           - command: claude
-          - command: codex
+          - command: omp
       - label: ""   # git
         panes:
           - command: lazygit
@@ -83,7 +83,7 @@ workspaces:
       - label: "󰚩"   # agentic
         panes:
           - command: claude
-          - command: codex
+          - command: omp
       - label: ""   # git
         panes:
           - command: lazygit
@@ -100,7 +100,7 @@ workspaces:
       - label: "󰚩"   # agentic
         panes:
           - command: claude
-          - command: codex
+          - command: omp
       - label: ""   # git
         panes:
           - command: lazygit
@@ -117,7 +117,7 @@ workspaces:
       - label: "󰚩"   # agentic
         panes:
           - command: claude
-          - command: codex
+          - command: omp
       - label: ""   # git
         panes:
           - command: lazygit
@@ -134,7 +134,7 @@ workspaces:
       - label: "󰚩"   # agentic
         panes:
           - command: claude
-          - command: codex
+          - command: omp
       - label: ""   # git
         panes:
           - command: lazygit
@@ -151,7 +151,7 @@ workspaces:
       - label: "󰚩"   # agentic
         panes:
           - command: claude
-          - command: codex
+          - command: omp
       - label: ""   # git
         panes:
           - command: lazygit

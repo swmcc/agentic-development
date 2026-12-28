@@ -79,7 +79,8 @@ care:
    run the restart from dies with the server — reattach from a fresh
    terminal.
 4. Refresh the integration hooks (they version with herdr):
-   `herdr integration install claude` and `herdr integration install codex`.
+   `herdr integration install claude`, `herdr integration install codex` and
+   `herdr integration install omp`.
 5. `herdr --version` to confirm, and commit the rewritten hook files if
    this machine hosts the repo checkout — herdr writes them through the
    symlinks.
@@ -151,6 +152,25 @@ ln -sf ~/Code/agentic-development/herdr/hooks/claude-agent-state.sh ~/.claude/ho
 mkdir -p ~/.codex
 ln -sf ~/Code/agentic-development/herdr/hooks/codex-agent-state.sh ~/.codex/herdr-agent-state.sh
 ```
+
+### omp
+
+[omp](https://omp.sh) (oh-my-pi) has the right-hand pane. It is there so the model
+can change without changing the tool: it uses the OpenAI Codex login today, and can
+use other providers or local Ollama models.
+
+Install omp and log in on each machine, since logins are never committed. Then:
+
+```bash
+make setup-omp
+```
+
+That installs herdr's omp extension and adds `anthropic` to omp's
+`disabledProviders`, so omp never uses Claude models. It keeps any other providers
+already disabled there.
+
+A machine with its own `repos.local.yaml` needs `codex` changed to `omp` in that
+file by hand.
 
 ## Configuration Overview
 
@@ -245,7 +265,7 @@ Defines one workspace per project, each with the same four tabs:
 
 | Tab | Contents |
 |-----|----------|
-| `agentic` | Claude Code (left pane) + Codex (right pane) |
+| `agentic` | Claude Code (left pane) + omp (right pane) |
 | `git` | lazygit |
 | `obsidian` | Plain shell |
 | `system` | Plain shell |
@@ -285,9 +305,9 @@ herdr-scaffold-workspace --all
 The script is idempotent: existing tabs are left alone and agents are only
 started in panes that don't already host one, so re-running is safe.
 
-Agents are named `cc-<slug>` (Claude) and `cx-<slug>` (Codex), where `<slug>` is
+Agents are named `cc-<slug>` (Claude) and `om-<slug>` (omp), where `<slug>` is
 the workspace label reduced to `[a-z][a-z0-9_-]{0,31}`. On first launch in a new
-directory, Codex asks whether you trust its contents; the script reports the
+directory, an agent may ask whether you trust its contents; the script reports the
 agent as not ready and moves on, leaving the prompt for you to answer.
 
 ## Customisation
@@ -302,7 +322,7 @@ for this machine's. Each workspace follows this structure:
     - label: agentic
       panes:
         - command: claude
-        - command: codex
+        - command: omp
     - label: git
       panes:
         - command: lazygit

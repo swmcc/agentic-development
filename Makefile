@@ -34,7 +34,7 @@ all: install setup ## Install everything and configure
 install: install-herdr install-spreader install-lazygit ## Install all dependencies
 
 .PHONY: setup
-setup: setup-config setup-hooks setup-skills setup-souls setup-workspaces setup-c2 ## Configure herdr with this repo's settings
+setup: setup-config setup-hooks setup-omp setup-skills setup-souls setup-workspaces setup-c2 ## Configure herdr with this repo's settings
 
 # ============================================================================
 # 📦 Installation
@@ -136,6 +136,20 @@ setup-hooks: ## Symlink agent integration hooks
 	@echo "$(GREEN)Hook symlinks created:$(RESET)"
 	@echo "  $(YELLOW)~/.claude/hooks/herdr-agent-state.sh$(RESET)"
 	@echo "  $(YELLOW)~/.codex/herdr-agent-state.sh$(RESET)"
+
+.PHONY: setup-omp
+setup-omp: ## Install herdr's omp extension and keep omp off Claude models
+	@echo "$(GREEN)Setting up omp...$(RESET)"
+	@if ! command -v omp >/dev/null 2>&1; then \
+		echo "  $(YELLOW)omp not installed, skipping$(RESET)"; \
+	else \
+		herdr integration install omp >/dev/null || exit 1; \
+		echo "  $(YELLOW)herdr omp extension installed$(RESET)"; \
+		off=$$(omp config get disabledProviders | jq -c '. + ["anthropic"] | unique') || exit 1; \
+		[ -n "$$off" ] || exit 1; \
+		omp config set disabledProviders "$$off" >/dev/null || exit 1; \
+		echo "  $(YELLOW)omp providers disabled:$(RESET) $$off"; \
+	fi
 
 .PHONY: setup-skills
 setup-skills: ## Symlink Claude Code skills
@@ -286,6 +300,7 @@ status: ## Show installation status
 	@echo "$(YELLOW)Hook symlinks:$(RESET)"
 	@printf "  claude hook:    "; [ -L $(CLAUDE_HOOKS_DIR)/herdr-agent-state.sh ] && echo "$(GREEN)linked$(RESET)" || echo "$(RED)not linked$(RESET)"
 	@printf "  codex hook:     "; [ -L $(CODEX_DIR)/herdr-agent-state.sh ] && echo "$(GREEN)linked$(RESET)" || echo "$(RED)not linked$(RESET)"
+	@printf "  omp extension:  "; herdr integration status 2>/dev/null | grep -q '^omp: current' && echo "$(GREEN)current$(RESET)" || echo "$(RED)not current$(RESET)"
 	@echo ""
 	@echo "$(YELLOW)Skills:$(RESET)"
 	@printf "  dependabot:     "; [ -L $(CLAUDE_SKILLS_DIR)/dependabot-automerge ] && echo "$(GREEN)linked$(RESET)" || echo "$(RED)not linked$(RESET)"

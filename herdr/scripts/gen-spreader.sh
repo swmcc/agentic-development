@@ -100,7 +100,7 @@ emit() {
 # exists, replacing the committed list in the agentic-development repo outright.
 #
 # Standard layout per workspace:
-#   agentic  - claude code (left pane) + codex (right pane)
+#   agentic  - claude code (left pane) + omp (right pane)
 #   git      - lazygit
 #   obsidian - plain shell
 #   system   - plain shell
@@ -125,7 +125,7 @@ HEADER
       - label: "󰚩"   # agentic
         panes:
           - command: claude
-          - command: codex
+          - command: omp
       - label: ""   # git
         panes:
           - command: lazygit

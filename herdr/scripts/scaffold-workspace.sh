@@ -1,6 +1,6 @@
 #!/bin/bash
 # Scaffold a herdr workspace into the standard tab layout:
-#   agentic  - claude code (left pane) + codex (right pane)
+#   agentic  - claude code (left pane) + omp (right pane)
 #   git      - lazygit
 #   obsidian - plain shell
 #   system   - plain shell
@@ -140,7 +140,7 @@ scaffold() {
   fi
 
   start_agent "cc-$slug" claude "$pane_left"
-  start_agent "cx-$slug" codex "$pane_right"
+  start_agent "om-$slug" omp "$pane_right"
 
   # tab 2: git — lazygit
   if [ -z "$(tab_id_by_label "$ws" "$GIT_TAB")" ]; then
