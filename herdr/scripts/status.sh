@@ -28,8 +28,11 @@ EOF
   ;;
 wifi)
   # macOS redacts the SSID without Location Services, so show link state.
-  if ipconfig getsummary en0 2>/dev/null | grep -q 'LinkStatusActive : TRUE'; then
-    ssid=$(ipconfig getsummary en0 | awk -F' SSID : ' '/ SSID : /{print $2}')
+  # Wi-Fi is en0 on laptops but not on Macs with built-in Ethernet, so look it up.
+  dev=$(networksetup -listallhardwareports | awk '/^Hardware Port: Wi-Fi$/ { getline; print $2; exit }')
+  [ -n "$dev" ] || exit 0
+  if ipconfig getsummary "$dev" 2>/dev/null | grep -q 'LinkStatusActive : TRUE'; then
+    ssid=$(ipconfig getsummary "$dev" | awk -F' SSID : ' '/ SSID : /{print $2}')
     case "$ssid" in ''|'<redacted>') echo "󰖩" ;; *) echo "󰖩 $ssid" ;; esac
   else
     echo "󰖪 offline"
