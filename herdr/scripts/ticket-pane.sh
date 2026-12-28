@@ -26,7 +26,7 @@ set -uo pipefail
 CODE_DIR="${CODE_DIR:-$HOME/Documents/Code}"
 JIRA_DEFAULT_PROJECT="${JIRA_DEFAULT_PROJECT:-COS}"
 # The tab work happens in, as spreader.yaml and scaffold-workspace both name it.
-WORK_TAB="${TICKET_PANE_TAB:-agentic}"
+WORK_TAB="${TICKET_PANE_TAB:-󰚩}"   # agentic; the old plain name still matches too
 TICKET_BODY_RATIO="${TICKET_BODY_RATIO:-0.35}"
 
 die() { printf 'ticket-pane: %s\n' "$1" >&2; exit 1; }
@@ -242,7 +242,7 @@ anchor_pane() {
         | select(.workspace_id == $w)
         | select((.cwd == $r) or (.cwd | startswith($r + "/")))
         | select(.cwd | startswith($r + "/.claude/worktrees/") | not) ]
-    | sort_by([ (if ($label[.tab_id] // "") == $t then 0 else 1 end),
+    | sort_by([ (($label[.tab_id] // "") as $l | if $l == $t or $l == "agentic" then 0 else 1 end),
                 (if .agent == null then 0 else 1 end),
                 (if .cwd == $r then 0 else 1 end) ])
     | first | (.pane_id // "")'
